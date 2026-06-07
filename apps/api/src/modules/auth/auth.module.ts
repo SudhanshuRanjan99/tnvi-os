@@ -11,14 +11,25 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        privateKey: Buffer.from(config.get<string>('JWT_PRIVATE_KEY')!, 'base64').toString('utf8'),
-        publicKey: Buffer.from(config.get<string>('JWT_PUBLIC_KEY')!, 'base64').toString('utf8'),
-        signOptions: {
-          algorithm: 'RS256',
-          expiresIn: config.get<number>('JWT_ACCESS_TTL', 900),
-        },
-      }),
+      useFactory: (config: ConfigService) => {
+        const privateKeyBase64 = config.get<string>('JWT_PRIVATE_KEY')!;
+        const publicKeyBase64 = config.get<string>('JWT_PUBLIC_KEY')!;
+        
+        const privateKey = Buffer.from(privateKeyBase64, 'base64').toString('utf8');
+        const publicKey = Buffer.from(publicKeyBase64, 'base64').toString('utf8');
+
+        console.log('Private key starts with:', privateKey.substring(0, 50));
+        console.log('Public key starts with:', publicKey.substring(0, 50));
+
+        return {
+          privateKey,
+          publicKey,
+          signOptions: {
+            algorithm: 'RS256',
+            expiresIn: '15m',
+          },
+        };
+      },
     }),
   ],
   controllers: [AuthController],
